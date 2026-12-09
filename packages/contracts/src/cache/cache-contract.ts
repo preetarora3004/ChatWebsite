@@ -39,6 +39,8 @@ export type ParticipantCache = {
     lastFetch?: Date;
 };
 
+export type ParticipantCacheKey = keyof ParticipantCache;
+
 export type ParticipantChatId = {
     chatId: string;
     participants: { userId: string; username: string }[];

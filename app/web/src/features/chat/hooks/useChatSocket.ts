@@ -1,85 +1,79 @@
 import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
 
 import {
-    ChatSocket,
-    type SocketStatus,
+  ChatSocket,
+  type SocketStatus,
 } from "../services/chatSocket";
 
-type UseChatSocketOptions = {
-    url: string;
-
-    enabled: boolean;
-
-    onMessage: (
-        data: unknown,
-    ) => void;
+type UseChatSocketOptions<TMessage> = {
+  url: string;
+  enabled?: boolean;
+  onMessage: (message: TMessage) => void;
 };
 
-export function useChatSocket({
-    url,
-    enabled,
-    onMessage,
-}: UseChatSocketOptions) {
-    const socketRef = useRef<ChatSocket | null>(null);
+export function useChatSocket<TMessage = unknown>({
+  url,
+  enabled = true,
+  onMessage,
+}: UseChatSocketOptions<TMessage>) {
+  const socketRef = useRef<ChatSocket<TMessage> | null>(null);
 
-    const messageHandlerRef = useRef(onMessage);
+  const messageHandlerRef = useRef(onMessage);
 
-    const [status, setStatus] =
-        useState<SocketStatus>("disconnected");
+  const [status, setStatus] =
+    useState<SocketStatus>("disconnected");
 
-    useEffect(() => {
-        messageHandlerRef.current = onMessage;
-    }, [onMessage]);
+  useEffect(() => {
+    messageHandlerRef.current = onMessage;
+  }, [onMessage]);
 
-    useEffect(() => {
-        if (!enabled) {
-            setStatus("disconnected");
+  useEffect(() => {
+    if (!enabled || !url) {
+      setStatus("disconnected");
+      return;
+    }
 
-            return;
-        }
+    const socket = new ChatSocket<TMessage>(url, {
+      onMessage: (message) => {
+        messageHandlerRef.current(message);
+      },
 
-        const socket = new ChatSocket({
-            url,
+      onStatusChange: setStatus,
 
-            onStatusChange: setStatus,
+      onError: (error) => {
+        console.error("Socket error:", error);
+      },
+    });
 
-            onMessage: (data) => {
-                messageHandlerRef.current(data);
-            },
-        });
+    socketRef.current = socket;
 
-        socketRef.current = socket;
+    socket.connect();
 
-        socket.connect();
+    return () => {
+      socket.disconnect();
 
-        return () => {
-            socket.disconnect();
-
-            if (socketRef.current === socket) {
-                socketRef.current = null;
-            }
-        };
-    }, [url, enabled]);
-
-    const send = useCallback(
-        (data: unknown): boolean => {
-            return socketRef.current?.send(data) ?? false;
-        },
-        [],
-    );
-
-    const disconnect = useCallback(() => {
-        socketRef.current?.disconnect();
-    }, []);
-
-    return {
-        status,
-        send,
-        disconnect,
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
     };
+  }, [url, enabled]);
+
+  const send = useCallback((data: unknown): boolean => {
+    return socketRef.current?.send(data) ?? false;
+  }, []);
+
+  const disconnect = useCallback(() => {
+    socketRef.current?.disconnect();
+  }, []);
+
+  return {
+    status,
+    send,
+    disconnect,
+  };
 }

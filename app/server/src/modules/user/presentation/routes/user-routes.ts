@@ -4,6 +4,7 @@ import { Router } from "express";
 import { userLoginController } from "../../user-composition";
 import { userRegisterController } from "../../user-composition";
 import { getDashboardController } from "../../user-composition";
+import { searchUserController } from "../../user-composition";
 
 const router = Router();
 
@@ -22,6 +23,11 @@ router.get(
     "/dashboard",
     authMiddleware,
     asyncHandler(getDashboardController.dashBoard.bind(getDashboardController)),
+);
+
+router.get(
+    "/:query",
+    searchUserController.searchUser.bind(searchUserController),
 );
 
 export default router;

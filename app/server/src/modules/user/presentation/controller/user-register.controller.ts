@@ -6,11 +6,10 @@ export class UserRegisterController {
     constructor(private readonly registerUserService: RegisterAccountServicePort) { }
 
     public async createAccount(req: Request, res: Response) {
-        const { username, email, password } = req.body;
+        const { username, password } = req.body;
 
         const session = await this.registerUserService.register(
             username,
-            email,
             password,
         );
 

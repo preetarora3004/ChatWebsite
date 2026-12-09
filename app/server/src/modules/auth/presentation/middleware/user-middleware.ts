@@ -10,6 +10,8 @@ export async function authMiddleware(
     const cookie = req.cookies;
     const verified = await verifyService.verify(cookie.sessionToken);
 
+    console.log(verified)
+
     if (!verified) {
         throw new ApiError(
             "Unauthorized access",

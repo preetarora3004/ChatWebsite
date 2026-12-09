@@ -1,4 +1,5 @@
 import type { UserDTO } from "@workspace/server/user/domain/entities/user";
+import type { ParticipantCache } from "@workspace/contracts";
 
 interface ChatParticipantsProps {
     chatMembers: {
@@ -17,7 +18,7 @@ interface IChatParticipants {
 }
 
 export class ChatParticipant {
-    #participants: UserDTO[];
+    #participants: ParticipantCache["participants"];
 
     constructor(private readonly props: ChatParticipantsProps) {
         this.#participants = this.props.chatMembers.map(
@@ -31,7 +32,15 @@ export class ChatParticipant {
         return this.#participants;
     }
 
-    checkMemberShip(userId: string) {
+    public checkMemberShip(userId: string) {
         return this.#participants.some((idx: UserDTO) => idx.userId === userId);
+    }
+
+    public format(): { userId: string }[] {
+        const participants = this.#participants.map((idx) => ({
+            userId: idx.userId,
+        }));
+
+        return participants;
     }
 }

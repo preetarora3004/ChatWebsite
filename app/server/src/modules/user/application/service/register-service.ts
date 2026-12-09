@@ -10,9 +10,9 @@ export class RegisterAccountService implements RegisterAccountServicePort{
         private readonly sessionCreationService: SessionCreationPort,
     ) { }
 
-    async register(username: string, email: string, password: string) {
+    async register(username: string, password: string) {
         const hashPassword = await CreateHash.hash(password);
-        const userCreation = new UserCreation({ username, email, hashPassword });
+        const userCreation = new UserCreation({ username, hashPassword });
         const user =
             await this.userRegisterRepository.registerAccount(userCreation);
         const session = await this.sessionCreationService.createSession(user.id);

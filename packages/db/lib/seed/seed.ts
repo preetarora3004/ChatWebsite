@@ -1,5 +1,8 @@
 import bcrypt from "bcrypt";
-import { ChatType } from "../../generated/prisma/enums";
+import {
+    ChatType,
+    RequestStatus,
+} from "../../generated/prisma/enums";
 import { prisma } from "../client";
 
 type SeedMessage = readonly [sender: string, content: string];
@@ -9,111 +12,140 @@ type SeedConversation = {
     messages: readonly SeedMessage[];
 };
 
+type SeedFriendRequest = {
+    sender: string;
+    receiver: string;
+};
+
 // Users
 const users = [
-    { username: "john", email: "john@example.com" },
-    { username: "alice", email: "alice@example.com" },
-    { username: "bob", email: "bob@example.com" },
-    { username: "emma", email: "emma@example.com" },
-    { username: "charlie", email: "charlie@example.com" },
-    { username: "sophia", email: "sophia@example.com" },
-    { username: "david", email: "david@example.com" },
-    { username: "olivia", email: "olivia@example.com" },
-    { username: "james", email: "james@example.com" },
-    { username: "mia", email: "mia@example.com" },
+    { username: "preet" },
+    { username: "arjun" },
+    { username: "kabir" },
+    { username: "mehak" },
+    { username: "ishaan" },
+    { username: "riya" },
+    { username: "aditya" },
+    { username: "sanya" },
+    { username: "rohan" },
+    { username: "ananya" },
+    { username: "dev" },
+    { username: "simran" },
+    { username: "kunal" },
+    { username: "aisha" },
+    { username: "neeraj" },
 ];
 
-// One-to-one conversations
 const conversations: SeedConversation[] = [
     {
-        users: ["john", "alice"],
+        users: ["preet", "arjun"],
         messages: [
-            ["john", "Hey Alice! How are you?"],
-            ["alice", "I'm good! How about you?"],
-            ["john", "Doing great. What are you up to?"],
-            ["alice", "Just working on a project."],
-            ["john", "Nice! What are you building?"],
-            ["alice", "A real-time chat application."],
+            ["preet", "Hey Arjun! What's up?"],
+            ["arjun", "Nothing much, just got back from college."],
+            ["preet", "How was your day?"],
+            ["arjun", "Pretty exhausting honestly."],
+            ["preet", "Haha, same here."],
+            ["arjun", "Are you working on that project?"],
+            ["preet", "Yeah, trying to finish the chat feature."],
         ],
     },
     {
-        users: ["john", "bob"],
+        users: ["preet", "kabir"],
         messages: [
-            ["bob", "Hey John!"],
-            ["john", "Hey Bob, what's up?"],
-            ["bob", "Are we meeting tomorrow?"],
-            ["john", "Yes, definitely!"],
+            ["kabir", "Bro, did you check the new update?"],
+            ["preet", "Not yet. What's changed?"],
+            ["kabir", "They fixed the authentication bug."],
+            ["preet", "Finally! I'll check it out."],
         ],
     },
     {
-        users: ["john", "emma"],
+        users: ["preet", "mehak"],
         messages: [
-            ["john", "Did you complete the assignment?"],
-            ["emma", "Almost done."],
-            ["john", "Great! Let me know when you're done."],
+            ["preet", "Did you finish the assignment?"],
+            ["mehak", "Almost, just need to fix a few things."],
+            ["preet", "Send it over when you're done."],
         ],
     },
     {
-        users: ["alice", "charlie"],
+        users: ["arjun", "ishaan"],
         messages: [
-            ["alice", "Hey Charlie!"],
-            ["charlie", "Hey Alice! Long time."],
-            ["alice", "We should catch up sometime."],
+            ["arjun", "Hey, are you coming tomorrow?"],
+            ["ishaan", "Yeah, probably around 10."],
+            ["arjun", "Cool, see you there."],
         ],
     },
     {
-        users: ["alice", "sophia"],
+        users: ["arjun", "riya"],
         messages: [
-            ["sophia", "Are you free this weekend?"],
-            ["alice", "Yes, what's the plan?"],
-            ["sophia", "Let's go for coffee!"],
+            ["riya", "Are you free this weekend?"],
+            ["arjun", "I think so. Why?"],
+            ["riya", "Let's go grab some coffee."],
+            ["arjun", "Sounds good!"],
         ],
     },
     {
-        users: ["bob", "david"],
+        users: ["kabir", "aditya"],
         messages: [
-            ["bob", "Did you check the latest update?"],
-            ["david", "Yes, looks good to me."],
-            ["bob", "Great, let's merge it."],
+            ["kabir", "Did you push the changes?"],
+            ["aditya", "Yeah, check the latest commit."],
+            ["kabir", "Looks good. I'll merge it."],
         ],
     },
     {
-        users: ["emma", "olivia"],
+        users: ["mehak", "sanya"],
         messages: [
-            ["emma", "Can you review my code?"],
-            ["olivia", "Sure, send it over."],
-            ["emma", "Just sent it!"],
-            ["olivia", "I'll check it tonight."],
+            ["mehak", "Can you review my code?"],
+            ["sanya", "Sure, send me the link."],
+            ["mehak", "Just sent it."],
+            ["sanya", "I'll take a look tonight."],
         ],
     },
     {
-        users: ["charlie", "james"],
+        users: ["ishaan", "rohan"],
         messages: [
-            ["charlie", "Are you joining the call?"],
-            ["james", "Yes, give me 5 minutes."],
+            ["ishaan", "Are you joining the call?"],
+            ["rohan", "Yeah, give me five minutes."],
         ],
     },
     {
-        users: ["sophia", "mia"],
+        users: ["riya", "ananya"],
         messages: [
-            ["sophia", "Hey Mia!"],
-            ["mia", "Hey! How have you been?"],
-            ["sophia", "Pretty good. What about you?"],
+            ["riya", "Hey! How have you been?"],
+            ["ananya", "Pretty good, what about you?"],
+            ["riya", "All good. Been a while!"],
         ],
     },
     {
-        users: ["david", "james"],
+        users: ["aditya", "rohan"],
         messages: [
-            ["david", "Let's discuss the project."],
-            ["james", "Sure, when are you available?"],
-            ["david", "Tomorrow afternoon works."],
+            ["aditya", "We need to discuss the project."],
+            ["rohan", "Sure, when are you free?"],
+            ["aditya", "Tomorrow afternoon works for me."],
         ],
     },
+];
+
+const friendRequests: SeedFriendRequest[] = [
+    // Requests received by Preet
+    { sender: "dev", receiver: "preet" },
+    { sender: "simran", receiver: "preet" },
+    { sender: "kunal", receiver: "preet" },
+
+    // Requests received by Arjun
+    { sender: "aisha", receiver: "arjun" },
+    { sender: "neeraj", receiver: "arjun" },
+
+    // Requests received by other users
+    { sender: "preet", receiver: "kabir" },
+    { sender: "mehak", receiver: "ishaan" },
+    { sender: "ananya", receiver: "riya" },
+    { sender: "aditya", receiver: "sanya" },
 ];
 
 async function main() {
     // Clear existing data (development only)
     await prisma.message.deleteMany();
+    await prisma.friendRequest.deleteMany();
     await prisma.chatMembers.deleteMany();
     await prisma.chat.deleteMany();
     await prisma.lastSeen.deleteMany();
@@ -147,7 +179,6 @@ async function main() {
         const chat = await prisma.chat.create({
             data: {
                 type: ChatType.SINGLE,
-
                 chatMembers: {
                     create: conversation.users.map((username) => {
                         const userId = userMap.get(username);
@@ -180,6 +211,26 @@ async function main() {
         }
     }
 
+    // Create friend requests
+    await prisma.friendRequest.createMany({
+        data: friendRequests.map(({ sender, receiver }) => {
+            const senderId = userMap.get(sender);
+            const recieverId = userMap.get(receiver);
+
+            if (!senderId || !recieverId) {
+                throw new Error(
+                    `Invalid friend request: ${sender} -> ${receiver}`,
+                );
+            }
+
+            return {
+                senderId,
+                recieverId,
+                status: RequestStatus.PENDING,
+            };
+        }),
+    });
+
     // Summary
     const totalMessages = conversations.reduce(
         (total, conversation) => total + conversation.messages.length,
@@ -191,8 +242,10 @@ async function main() {
     console.log(`Users: ${users.length}`);
     console.log(`Conversations: ${conversations.length}`);
     console.log(`Messages: ${totalMessages}`);
+    console.log(`Friend requests: ${friendRequests.length}`);
     console.log("------------------------------");
     console.log("Default password: password123");
+    console.log("Preet's username: preet");
 }
 
 main()

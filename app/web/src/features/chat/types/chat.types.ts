@@ -1,12 +1,39 @@
+
+
 export type ConnectionStatus =
     | "connecting"
     | "connected"
-    | "disconnected";
+    | "disconnected"
+    | "reconnecting";
 
 export type ChatUser = {
     id: string;
     username: string;
 };
+
+export type IncomingFriendRequest = {
+    event: "friend-request";
+    payload: {
+        id: string;
+        recieverId: string;
+        status: string;
+        createdAt: string;
+        sender: {
+            id: string;
+            username: string;
+        };
+    };
+};
+
+export type IncomingTyping = {
+    event: "typing" | "typing-off";
+    payload: {
+        chatId: string;
+        senderId: string;
+    };
+};
+
+export type TypingState = Record<string, string[]>;
 
 export type ChatMember = {
     id: string;
@@ -21,15 +48,23 @@ export type ChatMessage = {
     createdAt: number;
 };
 
-export type Chat = {
+// Friend request types
+
+export type FriendRequest = {
     id: string;
-    chatMembers: ChatMember[];
-    messages: ChatMessage[];
+    recieverId: string;
+    status: string;
+    createdAt: string;
+    sender: ChatUser;
 };
+
+// Keep the existing name to avoid breaking current imports.
+export type RecieverRequest = FriendRequest[];
 
 export type Dashboard = {
     id: string;
     username: string;
+    recieverRequest: RecieverRequest;
     chatMembers: {
         chat: Chat;
     }[];
@@ -38,6 +73,13 @@ export type Dashboard = {
 export type DashboardApiResponse = {
     success: boolean;
     body: Dashboard;
+};
+
+
+export type Chat = {
+    id: string;
+    chatMembers: ChatMember[];
+    messages: ChatMessage[];
 };
 
 export type ChatSummary = {
@@ -83,26 +125,25 @@ export type IncomingPresence = {
     };
 };
 
+export type IncomingSocketEvent =
+    | IncomingMessage
+    | IncomingPresence
+    | IncomingTyping
+    | IncomingFriendRequest;
+
 export type PresenceState = Record<string, string[]>;
 
 export type ChatContext = {
     userId: string;
     username: string;
-
     status: ConnectionStatus;
-
     messages: Record<string, DisplayMessage[]>;
-
     chats: ChatSummary[];
-
     presence: PresenceState;
+    typing: TypingState;
 
-    sendMessage: (
-        chatId: string,
-        content: string,
-    ) => boolean;
-
-    requestPresence: (
-        chatId: string,
-    ) => boolean;
+    sendMessage: (chatId: string, content: string) => boolean;
+    requestPresence: (chatId: string) => boolean;
+    sendTyping: (chatId: string) => boolean;
+    sendTypingOff: (chatId: string) => boolean;
 };

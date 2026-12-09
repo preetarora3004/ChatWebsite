@@ -10,7 +10,6 @@ export class RegisterUserRepository implements IUserRegisterRepository {
         const user = await this.client.user.create({
             data: {
                 username: props.username,
-                email: props.email,
                 password: props.hashPassword,
             },
             select: {

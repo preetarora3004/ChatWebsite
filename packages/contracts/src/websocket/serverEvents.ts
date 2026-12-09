@@ -1,3 +1,4 @@
+import type { RequestStatus } from "@workspace/db/client";
 import type { ParticipantCache } from "../cache/cache-contract";
 
 export type ServerSideEvents = {
@@ -38,6 +39,57 @@ export type ServerSideEvents = {
         chatMembers: ParticipantCache;
     };
 
+    "user-typing": {
+        chatId: string;
+    };
+
+    "typing-service": {
+        senderId: string;
+        chatId: string;
+    };
+
+    "typing-client": {
+        senderId: string;
+        chatId: string;
+        participants: ParticipantCache;
+    };
+
+    typing: {
+        senderId: string;
+        chatId: string;
+    };
+
+    "friend-request": {
+        id: string;
+        recieverId: string;
+        status: RequestStatus;
+        createdAt: Date;
+        sender: {
+            id: string;
+            username: string;
+        };
+    };
+
+    "user-typing-off": {
+        chatId: string;
+    };
+
+    "typing-off-service": {
+        chatId: string;
+        senderId: string;
+    };
+
+    "typing-off-client": {
+        senderId: string;
+        chatId: string;
+        participants: ParticipantCache;
+    };
+
+    "typing-off": {
+        senderId: string;
+        chatId: string;
+    };
+
     presence: {
         chatId: string;
         activeUsers: { participantId: string }[];
@@ -46,6 +98,16 @@ export type ServerSideEvents = {
     "invalid-message": {
         senderId: string;
         error: string;
+    };
+};
+
+export type ClientSideEvent = {
+    "message-service": {
+        userId: string;
+        chatId: string;
+        recieverId: { userId: string }[] | null;
+        content: string;
+        clientMessageId: string;
     };
 };
 
@@ -62,3 +124,7 @@ export type MessageServer = {
         payload: ServerSideEvents[K];
     };
 }[keyof ServerSideEvents];
+
+export const transition = {
+    "message-service": "message-client",
+};

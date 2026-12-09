@@ -1,7 +1,5 @@
-import type { UserDTO } from "@workspace/server/user/domain/entities/user";
+import type { ChatParticipant } from "@workspace/server/chat/domain/entities/chatParticipant";
 
 export interface GetChatParticipantServicePort {
-    getChatParticipants(
-        chatId: string,
-    ): Promise<{ participants: UserDTO[] | null }>;
+    getChatParticipants(chatId: string): Promise<ChatParticipant | null>;
 }

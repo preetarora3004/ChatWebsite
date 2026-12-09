@@ -2,7 +2,7 @@ import "dotenv/config";
 import "./infrastructure/websocket/ws.client"
 import { createApp } from "./app";
 import { env } from "./config/config";
-import "./infrastructure/websocket/ws.client"
+import "./infrastructure/websocket/register-event/register-event"
 
 const app = createApp();
 
@@ -11,7 +11,7 @@ const server = app.listen(env.PORT, () => {
 });
 
 server.on("error", (error) => {
-    console.error("Failed to start server:", error);
+    console.error(error.message);
     process.exit(1);
 });
 

@@ -5,7 +5,7 @@ import { Message } from "../../domain/entities/message";
 export class MessageCreationRepository implements MessageCreationRepositoryPort {
     constructor(private readonly client: PrismaClient) { }
 
-    public async create(content: string, userId: string, chatId: string) {
+    public async create(userId: string, chatId: string, content: string) {
         const message = await this.client.message.create({
             data: {
                 chatId: chatId,

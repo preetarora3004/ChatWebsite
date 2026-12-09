@@ -1,6 +1,5 @@
 export interface IUserCreation {
     username: string;
-    email: string;
     hashPassword: string;
 }
 
@@ -12,10 +11,6 @@ export class UserCreation {
 
     get username() {
         return this.#props.username
-    }
-
-    get email() {
-        return this.#props.email
     }
 
     get hashPassword() {

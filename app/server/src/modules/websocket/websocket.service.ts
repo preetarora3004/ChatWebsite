@@ -1,26 +1,30 @@
-import type { MessageServer, ServerSideEvents } from "@workspace/contracts";
-import { messageService } from "../dependency/dependency";
+import type {
+    MessageServer,
+    ParticipantCache,
+    ServerSideEvents,
+} from "@workspace/contracts";
 import type WebSocket from "ws";
-import { chatService } from "../chat/chat.dependency";
+import { eventBus } from "../../infrastructure/websocket/ws-composition";
 
 export async function handleMessage(message: MessageServer, ws: WebSocket) {
+    let cache;
     switch (message.event) {
         case "message-service":
-            const members = await messageService.messageOperation(
-                message.payload.content,
-                message.payload.userId,
-                message.payload.chatId,
-            );
+            const members = await eventBus.publish("message-service", {
+                content: message.payload.content,
+                userId: message.payload.userId,
+                chatId: message.payload.chatId,
+            });
 
             ws.send(
                 JSON.stringify({
                     event: "message-client",
                     payload: {
-                        userId: message.payload.userId,
-                        content: message.payload.content,
-                        chatId: message.payload.chatId,
-                        clientMessageId: message.payload.clientMessageId,
-                        recieverId: members,
+                        userId: members.userId,
+                        content: members.content,
+                        chatId: members.chatId,
+                        clientMessageId: members.clientMessageId,
+                        recieverId: members.recieverId,
                     } satisfies ServerSideEvents["message-client"],
                 }),
             );
@@ -28,9 +32,9 @@ export async function handleMessage(message: MessageServer, ws: WebSocket) {
             return;
 
         case "presence-service":
-            const cache = await chatService.checkCacheParticipants(
-                message.payload.chatId,
-            );
+            cache = (await eventBus.publish("presence-service", {
+                chatId: message.payload.chatId,
+            })) as ParticipantCache;
 
             ws.send(
                 JSON.stringify({
@@ -43,5 +47,43 @@ export async function handleMessage(message: MessageServer, ws: WebSocket) {
             );
 
             return;
+
+        case "typing-service":
+            cache = (await eventBus.publish("typing-service", {
+                chatId: message.payload.chatId,
+                userId: message.payload.senderId,
+            })) as ParticipantCache;
+
+            ws.send(
+                JSON.stringify({
+                    event: "typing-client",
+                    payload: {
+                        senderId: message.payload.senderId,
+                        chatId: message.payload.chatId,
+                        participants: cache,
+                    },
+                }),
+            );
+
+            return;
+
+        case "typing-off-service":
+            cache = (await eventBus.publish("typing-off-service", {
+                chatId: message.payload.chatId,
+                userId: message.payload.senderId,
+            })) as ParticipantCache;
+
+            ws.send(
+                JSON.stringify({
+                    event: "typing-off-client",
+                    payload: {
+                        senderId: message.payload.senderId,
+                        chatId: message.payload.chatId,
+                        participants: cache,
+                    },
+                }),
+            );
+
+            return true;
     }
 }

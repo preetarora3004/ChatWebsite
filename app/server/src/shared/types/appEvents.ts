@@ -1,12 +1,12 @@
 export interface AppEvent {
-    CHECK_CHAT_MEMBERSHIP: {
-        senderId: string;
-        chatId: string;
-    };
-
-    MEMBERSHIP_NOT_FOUND: {
-        error: "Not a member of this chat";
-    };
+    // CHECK_CHAT_MEMBERSHIP: {
+    //     senderId: string;
+    //     chatId: string;
+    // };
+    //
+    // MEMBERSHIP_NOT_FOUND: {
+    //     error: "Not a member of this chat";
+    // };
 
     MESSAEGE_CREATION: {
         content: string;
@@ -14,8 +14,8 @@ export interface AppEvent {
         chatId: string;
     };
 
-    FETCH_CHAT_MEMBERS: {
-        chatId: string;
-    };
+    // FETCH_CHAT_MEMBERS: {
+    //     chatId: string;
+    // };
 }
 

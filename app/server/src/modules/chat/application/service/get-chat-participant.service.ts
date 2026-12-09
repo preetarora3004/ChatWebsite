@@ -12,12 +12,13 @@ export class GetChatParticipantService implements GetChatParticipantServicePort 
         // if (data) {
         //     return data;
         // }
+        //
+        console.log(typeof chatId);
+        console.log(chatId);
 
         const chatParticipants =
             await this.getChatParticipantRepository.getChatParticipant(chatId);
 
-        return {
-            participants: chatParticipants ? chatParticipants.participants : null,
-        };
+        return chatParticipants ? chatParticipants : null;
     }
 }

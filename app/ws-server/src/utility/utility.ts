@@ -5,6 +5,7 @@ import type {
     ParticipantCache,
     ServerSideEvents,
 } from "@workspace/contracts";
+
 export function returnParams<const K extends readonly string[]>(
     url: string,
     base: string,
@@ -71,7 +72,7 @@ export function sendMessage(
                             chatId: chatId,
                             senderId: senderId,
                             content: content,
-                            clientMessageId: clientMessageId
+                            clientMessageId: clientMessageId,
                         } satisfies ServerSideEvents["message"],
                     }),
                 );
@@ -93,7 +94,6 @@ export function notifyPresence(chatId: string, participants: ParticipantCache) {
         let user = userMap.get(idx.userId);
 
         if (user && user.isOnline) {
-            console.log(idx.username)
             activeUsers.push({ participantId: idx.userId });
         }
     });
@@ -111,6 +111,35 @@ export function notifyPresence(chatId: string, participants: ParticipantCache) {
                     } as ServerSideEvents["presence"],
                 }),
             );
+        }
+    });
+
+    return true;
+}
+
+export function typingIndicator(
+    event: keyof ServerSideEvents,
+    chatId: string,
+    participants: ParticipantCache,
+    senderId: string,
+) {
+    participants.participants.forEach((idx) => {
+        if (senderId !== idx.userId) {
+            let user = userMap.get(idx.userId);
+
+            console.log(idx.userId);
+
+            if (user && user.isOnline) {
+                user.ws.send(
+                    JSON.stringify({
+                        event,
+                        payload: {
+                            chatId: chatId,
+                            senderId: senderId,
+                        } as ServerSideEvents[typeof event],
+                    }),
+                );
+            }
         }
     });
 
@@ -136,7 +165,7 @@ export async function handleMessage<K extends MessageServer>(
                         userId: ws.id,
                         content: data.payload.content,
                         chatId: data.payload.chatId,
-                        clientMessageId: data.payload.clientMessageId
+                        clientMessageId: data.payload.clientMessageId,
                     } satisfies ServerSideEvents["message-service"],
                 }),
             );
@@ -151,13 +180,13 @@ export async function handleMessage<K extends MessageServer>(
                 data.payload.userId,
                 data.payload.content,
                 data.payload.clientMessageId,
-                data.payload.recieverId
+                data.payload.recieverId,
             );
             return;
 
         case "presence-service":
             if (!data.payload.chatId) {
-                console.log("empty")
+                console.log("empty");
                 return;
             }
 
@@ -179,14 +208,113 @@ export async function handleMessage<K extends MessageServer>(
             return true;
 
         case "presence-client":
-            console.log("Reached point")
-            console.log(data)
             if (!data.payload.chatId || !data.payload.chatMembers) {
                 return;
             }
 
-            console.log("Notify")
+            console.log("Notify");
 
             return notifyPresence(data.payload.chatId, data.payload.chatMembers);
+
+        case "user-typing":
+            console.log("typing-service");
+
+            console.log(data.payload);
+
+            if (!data.payload.chatId) {
+                return;
+            }
+
+            serverSocket = getServerSocket();
+
+            if (!serverSocket) {
+                return false;
+            }
+
+            serverSocket.send(
+                JSON.stringify({
+                    event: "typing-service",
+                    payload: {
+                        senderId: ws.id,
+                        chatId: data.payload.chatId,
+                    } as ServerSideEvents["typing-service"],
+                }),
+            );
+
+            return true;
+
+        case "typing-client":
+            if (!data.payload) {
+                return;
+            }
+
+            return typingIndicator(
+                "typing",
+                data.payload.chatId,
+                data.payload.participants,
+                data.payload.senderId,
+            );
+
+        case "user-typing-off":
+            if (!data.payload) {
+                return;
+            }
+
+            serverSocket = getServerSocket();
+
+            if (!serverSocket) {
+                return false;
+            }
+
+            serverSocket.send(
+                JSON.stringify({
+                    event: "typing-off-service",
+                    payload: {
+                        chatId: data.payload.chatId,
+                        senderId: ws.id,
+                    },
+                }),
+            );
+
+            return true;
+
+        case "friend-request":
+            const reciever = userMap.get(data.payload.recieverId);
+
+            if (!reciever) {
+                return;
+            }
+
+            if (reciever.isOnline) {
+                reciever.ws.send(
+                    JSON.stringify({
+                        event: "friend-request",
+                        payload: {
+                            id: data.payload.id,
+                            recieverId: data.payload.recieverId,
+                            status: data.payload.status,
+                            createdAt: data.payload.createdAt,
+                            sender: {
+                                id: data.payload.sender.id,
+                                username: data.payload.sender.username,
+                            },
+                        },
+                    }),
+                );
+            }
+
+            return;
+
+        case "typing-off-client":
+            if (!data.payload) {
+                return;
+            }
+
+            return typingIndicator(
+                "typing-off",
+                data.payload.chatId,
+                data.payload.participants,
+                data.payload.senderId,
+            );
     }
 }
