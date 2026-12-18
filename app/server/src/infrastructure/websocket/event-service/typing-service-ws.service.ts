@@ -11,8 +11,11 @@ export class TypingIndicator {
         const participants =
             await this.getChatParticipant.getChatParticipants(data.chatId);
 
+        console.log(participants?.participants.length);
+        console.log(participants?.checkMemberShip(data.userId))
+        console.log(data.chatId)
+
         if (!participants || participants.participants.length <= 0 || !participants.checkMemberShip(data.userId)) {
-            console.log(participants);
             throw new ApiError(
                 "Invalid chat",
                 ErrorCode.NOT_FOUND.code,

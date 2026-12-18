@@ -10,20 +10,23 @@ export async function handleMessage(message: MessageServer, ws: WebSocket) {
     let cache;
     switch (message.event) {
         case "message-service":
-            const members = await eventBus.publish("message-service", {
+            const members = (await eventBus.publish("message-service", {
                 content: message.payload.content,
                 userId: message.payload.userId,
                 chatId: message.payload.chatId,
-            });
+                clientMessageId: message.payload.clientMessageId
+            })) as ServerSideEvents["message-client"];
 
             ws.send(
                 JSON.stringify({
                     event: "message-client",
                     payload: {
+                        messageId: members.messageId,
                         userId: members.userId,
                         content: members.content,
                         chatId: members.chatId,
                         clientMessageId: members.clientMessageId,
+                        status: members.status,
                         recieverId: members.recieverId,
                     } satisfies ServerSideEvents["message-client"],
                 }),

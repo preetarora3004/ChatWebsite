@@ -6,13 +6,17 @@ import "dotenv/config";
 import { handleMessage, notify, returnParams } from "./utility/utility";
 import { authClient } from "./dependency/dependency";
 import { getCookie } from "./utility/utility";
+import { performance } from "node:perf_hooks";
 
 const PORT = process.env.PORT ?? 8080;
 const server = createServer();
 const wss = new WebSocketServer({ noServer: true });
 
 server.on("upgrade", async (req, socket, head) => {
+    const totalStart = performance.now();
     try {
+        const cookieStart = performance.now();
+
         const [serverId] = returnParams(
             req.url!,
             `http://${req.headers.host}`,
@@ -22,13 +26,19 @@ server.on("upgrade", async (req, socket, head) => {
         if (!serverId) {
             const sessionToken = getCookie(req.headers.cookie, "sessionToken");
 
+            const cookieDuration = performance.now() - cookieStart;
+
             if (!sessionToken) {
                 socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
                 socket.destroy();
                 return;
             }
 
+            const authStart = performance.now();
+
             const userId = await authClient.verifySession(sessionToken);
+
+            const authDuration = performance.now() - authStart;
 
             if (!userId) {
                 socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
@@ -36,12 +46,21 @@ server.on("upgrade", async (req, socket, head) => {
                 return;
             }
 
+            const upgradeStart = performance.now();
+
             wss.handleUpgrade(req, socket, head, (ws) => {
                 const authenticatedWs = ws as AuthenticatedWebSocket;
                 authenticatedWs.id = userId;
 
                 userMap.set(userId, { ws: authenticatedWs, isOnline: true });
                 wss.emit("connection", authenticatedWs, req);
+
+                // console.log({
+                //     cookieDuration,
+                //     authDuration,
+                //     upgradeDuration: performance.now() - upgradeStart,
+                //     totalDuration: performance.now() - totalStart,
+                // });
             });
         } else {
             wss.handleUpgrade(req, socket, head, (ws) => {
@@ -49,6 +68,7 @@ server.on("upgrade", async (req, socket, head) => {
                 serverAuthenticatedWs.id = serverId;
 
                 serverMap.set(serverId, { ws: serverAuthenticatedWs, isOnline: true });
+                console.log("Server connected");
                 wss.emit("connection", ws, req);
             });
         }
@@ -78,20 +98,40 @@ wss.on(
         });
 
         //Change presence simulator according to the token
-        setInterval(() => {
-            userMap.forEach((u, key) => {
-                if (!u.isOnline) {
-                    u.ws.terminate();
-                    userMap.delete(key);
-                    notify("presence", { userId: key, isOnline: u.isOnline });
-                }
 
-                u.isOnline = false;
-                u.ws.ping();
+        ws.on("close", (code, reason) => {
+            console.log("WEBSOCKET CLOSED", {
+                userId: ws.id,
+                code,
+                reason: reason.toString(),
+                timestamp: new Date().toISOString(),
             });
-        }, 15000);
+        });
+
+        ws.on("error", (error) => {
+            console.error("WEBSOCKET ERROR", {
+                userId: ws.id,
+                error: error.message,
+            });
+        });
     },
 );
+
+//Global interval
+setInterval(() => {
+    if (userMap.size >= 0) {
+        userMap.forEach((u, key) => {
+            if (!u.isOnline) {
+                u.ws.terminate();
+                userMap.delete(key);
+                notify("presence", { userId: key, isOnline: u.isOnline });
+            }
+
+            u.isOnline = false;
+            u.ws.ping();
+        });
+    }
+}, 15000);
 
 try {
     server.listen(PORT, () => {

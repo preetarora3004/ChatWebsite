@@ -13,9 +13,11 @@ export class MessageCreationRepository implements MessageCreationRepositoryPort 
                 senderId: userId,
             },
             select: {
+                id: true,
                 chatId: true,
                 content: true,
                 senderId: true,
+                status: true
             },
         });
 

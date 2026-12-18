@@ -10,6 +10,7 @@ export class VerifySession implements SessionVerifyPort {
 
     async verify(token: string) {
         const hashToken = Security.createHash(token);
+
         const session = await this.verifySessionRepository.verify(hashToken);
 
         if (!session.isValid()) {

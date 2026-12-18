@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@workspace/db/client";
 import type { GetChatParticipantRepositoryPort } from "../../application/interface/outbound/get-chat-participant.repository.port";
 import { ChatParticipant } from "../../domain/entities/chatParticipant";
+import type { ChatParticipantsProps } from "../../domain/entities/chatParticipant";
 
 export class GetChatParticipantRepository implements GetChatParticipantRepositoryPort {
     constructor(private readonly client: PrismaClient) { }
@@ -24,6 +25,8 @@ export class GetChatParticipantRepository implements GetChatParticipantRepositor
             },
         });
 
-        return chatParticipants ? new ChatParticipant(chatParticipants) : null;
+        return chatParticipants
+            ? new ChatParticipant(chatParticipants.chatMembers)
+            : null;
     }
 }

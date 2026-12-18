@@ -1,4 +1,4 @@
-import type { RequestStatus } from "@workspace/db/client";
+import type { MessageStatus, RequestStatus } from "@workspace/db/client";
 import type { ParticipantCache } from "../cache/cache-contract";
 
 export type ServerSideEvents = {
@@ -16,8 +16,10 @@ export type ServerSideEvents = {
     };
 
     "message-client": {
+        messageId: string
         userId: string;
         chatId: string;
+        status: MessageStatus
         recieverId: { userId: string }[] | null;
         content: string;
         clientMessageId: string;
@@ -28,6 +30,19 @@ export type ServerSideEvents = {
         chatId: string;
         content: string;
         clientMessageId: string;
+        status: string
+    };
+
+    "message-delivered": {
+        messageId: string;
+        chatId: string;
+        senderId: string;
+    };
+
+    "message-seen": {
+        messageId: string;
+        chatId: string;
+        recieverId: string;
     };
 
     "presence-service": {

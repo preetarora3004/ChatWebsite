@@ -18,6 +18,12 @@ enum RequestStatus {
     PENDING
 }
 
+enum MessageStatus {
+    PENDING
+    DELIVERED
+    SEEN
+}
+
 model User {
     id String @id @default(cuid())
 
@@ -98,6 +104,7 @@ model Message {
     id String @id @default(cuid())
 
     content String
+    status  MessageStatus @default(DELIVERED)
 
     sender   User   @relation(fields: [senderId], references: [id])
     senderId String

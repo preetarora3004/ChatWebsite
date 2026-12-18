@@ -37,7 +37,6 @@ export class GetDashboardRepository implements IGetDashboard {
                                 },
                                 chatMembers: {
                                     select: {
-                                        id: true,
                                         user: {
                                             select: {
                                                 id: true,

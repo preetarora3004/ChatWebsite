@@ -3,7 +3,7 @@ import type { VerifySession } from "../../application/service/verify-session";
 import type { Request, Response } from "express";
 
 export class SessionVerifyController {
-    constructor(private readonly verifySessionService: VerifySession) {}
+    constructor(private readonly verifySessionService: VerifySession) { }
 
     public async verifySession(req: Request, res: Response) {
         const token = req.headers.authorization?.split(" ")[1];

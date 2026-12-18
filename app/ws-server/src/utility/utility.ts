@@ -1,3 +1,4 @@
+import type { MessageStatus } from "../../../../packages/db/generated/prisma/enums";
 import { serverMap, userMap } from "../repository/repository";
 import type { AuthenticatedWebSocket, WebSocketEventMap } from "../types/types";
 import type {
@@ -53,26 +54,50 @@ export function getServerSocket() {
     }
 }
 
-export function sendMessage(
+export function markDelivered(data: ServerSideEvents["message-delivered"]) {
+    const server = getServerSocket();
+
+    server
+        ? server.send(
+            JSON.stringify({
+                event: "message-delivered",
+                payload: {
+                    messageId: data.messageId,
+                    chatId: data.chatId,
+                    senderId: data.senderId,
+                },
+            }),
+        )
+        : null;
+}
+
+export function sendMessage(data: {
+    messageId: string,
     chatId: string,
     senderId: string,
     content: string,
     clientMessageId: string,
     members: { userId: string }[],
-) {
-    members.forEach((idx) => {
-        if (idx.userId !== senderId) {
+    status: MessageStatus
+}) {
+    console.log(data)
+    data.members.forEach((idx) => {
+        if (idx.userId !== data.senderId) {
             let connection = userMap.get(idx.userId);
 
             if (connection && connection.isOnline) {
+
+                markDelivered({ messageId: data.messageId, chatId: data.chatId, senderId: data.senderId })
+
                 connection.ws.send(
                     JSON.stringify({
                         event: "message",
                         payload: {
-                            chatId: chatId,
-                            senderId: senderId,
-                            content: content,
-                            clientMessageId: clientMessageId,
+                            chatId: data.chatId,
+                            senderId: data.senderId,
+                            content: data.content,
+                            clientMessageId: data.clientMessageId,
+                            status: data.status
                         } satisfies ServerSideEvents["message"],
                     }),
                 );
@@ -175,13 +200,15 @@ export async function handleMessage<K extends MessageServer>(
             if (!data.payload.recieverId) {
                 return;
             }
-            sendMessage(
-                data.payload.chatId,
-                data.payload.userId,
-                data.payload.content,
-                data.payload.clientMessageId,
-                data.payload.recieverId,
-            );
+            sendMessage({
+                messageId: data.payload.messageId,
+                chatId: data.payload.chatId,
+                senderId: data.payload.userId,
+                content: data.payload.content,
+                clientMessageId: data.payload.clientMessageId,
+                members: data.payload.recieverId,
+                status: data.payload.status
+            });
             return;
 
         case "presence-service":

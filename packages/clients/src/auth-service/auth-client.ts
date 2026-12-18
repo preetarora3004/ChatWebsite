@@ -1,7 +1,6 @@
-import type {
-    SessionVerifyResponse,
-} from "@workspace/contracts";
+import type { SessionVerifyResponse } from "@workspace/contracts";
 import { ApiError, ErrorCode } from "@workspace/http";
+import { performance } from "node:perf_hooks";
 
 export class AuthClient {
     constructor(
@@ -9,6 +8,8 @@ export class AuthClient {
     ) { }
 
     public async verifySession(token: string) {
+        const start = performance.now();
+
         const res = await fetch(`${this.baseUrl}/verify`, {
             method: "GET",
             headers: {
@@ -16,6 +17,12 @@ export class AuthClient {
                 Authorization: `Bearer ${token}`,
             },
         });
+
+        const total = performance.now() - start
+
+        console.log({
+            req: total
+        })
 
         if (!res.ok) {
             throw new ApiError(

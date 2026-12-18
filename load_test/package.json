@@ -1,0 +1,14 @@
+{
+  "name": "load_test",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/k6": "^2.4.1"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "k6": "^0.0.0"
+  }
+}

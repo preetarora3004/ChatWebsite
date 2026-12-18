@@ -1,0 +1,17 @@
+{
+    "name": "@workspace/redis",
+    "module": "redis-client.ts",
+    "exports": {
+        ".": {
+            "types": "./src/redis-client.ts",
+            "default": "./src/redis-client.ts"
+        }
+    },
+    "type": "module",
+    "devDependencies": {
+        "@types/bun": "latest"
+    },
+    "peerDependencies": {
+        "typescript": "^5"
+    }
+}

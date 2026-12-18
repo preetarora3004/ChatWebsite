@@ -29,6 +29,8 @@ export class MessageCreationEvent {
 
         const isExist = chatParticpants.some((idx) => idx.userId === data.userId);
 
+        console.log(isExist)
+
         if (!isExist) {
             throw new ApiError(
                 "Unauthorized message",
@@ -44,11 +46,13 @@ export class MessageCreationEvent {
         );
 
         return {
+            messageId: message.messageId,
             userId: message.senderId,
             chatId: message.chatId,
             content: message.content,
             recieverId: chatParticpants,
             clientMessageId: data.clientMessageId,
+            status: message.status,
         } as ServerSideEvents["message-client"];
     }
 }
